@@ -52,14 +52,14 @@ func (p *AesEncryptor) Encrypt(plaintext []byte) ([]byte, error) {
 	}
 
 	blockSize := block.BlockSize()
-	plaintext2 := p.pkcs7Padding(plaintext, blockSize)
-	ciphertext := make([]byte, len(plaintext2))
+	text := p.pkcs7Padding(plaintext, blockSize)
+	ciphertext := make([]byte, len(text))
 	iv := p.key[:blockSize]
 	if len(p.iv) > 0 {
 		iv = p.iv
 	}
 	blockMode := cipher.NewCBCEncrypter(block, iv)
-	blockMode.CryptBlocks(ciphertext, plaintext2)
+	blockMode.CryptBlocks(ciphertext, text)
 	return ciphertext, nil
 }
 
@@ -78,28 +78,28 @@ func (p *AesEncryptor) Decrypt(ciphertext []byte) ([]byte, error) {
 		return nil, err
 	}
 
-	plaintext := make([]byte, len(ciphertext))
+	text := make([]byte, len(ciphertext))
 	iv := p.key[:block.BlockSize()]
 	if len(p.iv) > 0 {
 		iv = p.iv
 	}
 	blockMode := cipher.NewCBCDecrypter(block, iv)
-	blockMode.CryptBlocks(plaintext, ciphertext)
-	plaintext2, err := p.pkcs7UnPadding(plaintext)
+	blockMode.CryptBlocks(text, ciphertext)
+	plaintext, err := p.pkcs7UnPadding(text)
 	if err != nil {
 		return nil, err
 	}
-	return plaintext2, nil
+	return plaintext, nil
 }
 
 func (p *AesEncryptor) DecryptFromBase64(ciphertext string) (string, error) {
-	plaintext, err := base64.StdEncoding.DecodeString(ciphertext)
+	text, err := base64.StdEncoding.DecodeString(ciphertext)
 	if err != nil {
 		return "", err
 	}
-	plaintext2, err := p.Decrypt(plaintext)
+	plaintext, err := p.Decrypt(text)
 	if err != nil {
 		return "", err
 	}
-	return string(plaintext2), nil
+	return string(plaintext), nil
 }
