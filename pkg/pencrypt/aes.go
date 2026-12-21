@@ -63,14 +63,6 @@ func (p *AesEncryptor) Encrypt(plaintext []byte) ([]byte, error) {
 	return ciphertext, nil
 }
 
-func (p *AesEncryptor) EncryptToBase64(plaintext string) (string, error) {
-	ciphertext, err := p.Encrypt([]byte(plaintext))
-	if err != nil {
-		return "", err
-	}
-	return base64.StdEncoding.EncodeToString(ciphertext), nil
-}
-
 // Decrypt decrypts cipher text with AES algorithm in CBC mode
 func (p *AesEncryptor) Decrypt(ciphertext []byte) ([]byte, error) {
 	block, err := aes.NewCipher(p.key)
@@ -92,8 +84,36 @@ func (p *AesEncryptor) Decrypt(ciphertext []byte) ([]byte, error) {
 	return plaintext, nil
 }
 
+func (p *AesEncryptor) EncryptToBase64(plaintext string) (string, error) {
+	ciphertext, err := p.Encrypt([]byte(plaintext))
+	if err != nil {
+		return "", err
+	}
+	return base64.StdEncoding.EncodeToString(ciphertext), nil
+}
+
 func (p *AesEncryptor) DecryptFromBase64(ciphertext string) (string, error) {
 	text, err := base64.StdEncoding.DecodeString(ciphertext)
+	if err != nil {
+		return "", err
+	}
+	plaintext, err := p.Decrypt(text)
+	if err != nil {
+		return "", err
+	}
+	return string(plaintext), nil
+}
+
+func (p *AesEncryptor) EncryptToBase64Url(plaintext string) (string, error) {
+	ciphertext, err := p.Encrypt([]byte(plaintext))
+	if err != nil {
+		return "", err
+	}
+	return base64.URLEncoding.EncodeToString(ciphertext), nil
+}
+
+func (p *AesEncryptor) DecryptFromBase64Url(ciphertext string) (string, error) {
+	text, err := base64.URLEncoding.DecodeString(ciphertext)
 	if err != nil {
 		return "", err
 	}
